@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Advanced Low-Light MOT</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #050510; color: #e0e0e0; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .container { text-align: center; width: 100%; max-width: 750px; }
+        
+        h1 { font-size: 2.2rem; margin-bottom: 5px; color: #00f2ff; text-shadow: 0 0 15px rgba(0,242,255,0.6); }
+        .subtitle { color: #888; margin-bottom: 40px; font-size: 0.9rem; letter-spacing: 1px; }
+        
+        .upload-box { 
+            background: rgba(255,255,255,0.05); padding: 40px; border-radius: 15px; border: 1px dashed #333; transition: 0.3s;
+        }
+        .upload-box:hover { border-color: #00f2ff; box-shadow: 0 0 20px rgba(0,242,255,0.1); }
+
+        input[type="file"] { display: none; }
+        .custom-upload { 
+            padding: 15px 30px; background: #1a1a40; color: #00f2ff; border: 1px solid #00f2ff; border-radius: 5px; cursor: pointer; display: inline-block; 
+        }
+        .custom-upload:hover { background: #00f2ff; color: #000; }
+
+        .btn-process { 
+            margin-top: 20px; padding: 12px 30px; background: #7000ff; color: white; border: none; border-radius: 5px; cursor: pointer; font-family: inherit; font-size: 1rem; 
+        }
+        .btn-process:hover { background: #9000ff; }
+
+        /* Progress Bar */
+        #progress-container { display: none; margin-top: 30px; text-align: left; }
+        .progress-bar-bg { width: 100%; background: #333; height: 25px; border-radius: 5px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #00f2ff, #7000ff); width: 0%; transition: width 0.5s; }
+        .status-text { margin-top: 10px; color: #888; font-size: 0.9rem; }
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ADVANCED MULTI-OBJECT TRACKING</h1>
+        <p class="subtitle">IN LOW-LIGHT ENVIRONMENTS</p>
+
+        <div class="upload-box" id="upload-area">
+            <form id="uploadForm">
+                <label class="custom-upload">
+                    <input type="file" name="file" id="fileInput" accept=".mp4" required>
+                    [+] LOAD DATASET VIDEO
+                </label>
+                <div id="filename" style="margin-top: 15px; color: #555;"></div>
+                <br>
+                <div id="filename" style="margin-top: 15px; color: #555;"></div>
+          <br>
+          <div style="margin: 15px 0; color: #00f2ff;">
+              <label for="model_choice" style="font-family: monospace;"><b>SELECT DETECTION MODEL:</b></label><br>
+              <select name="model_choice" id="model_choice" style="padding: 8px; width: 100%; max-width: 300px; background: #222; color: #00f2ff; border: 1px solid #00f2ff; margin-top: 10px;">
+                  <option value="baseline">Standard YOLOv8 (Baseline)</option>
+                  <option value="proposed">ExDark Fine-Tuned (Proposed Low-Light Model)</option>
+              </select>
+          </div>
+          <br>
+          <button type="button" class="btn-process" onclick="uploadAndStart()">INITIALIZE SYSTEM</button>
+      </form>
+
+        <div id="progress-container">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+            <div class="status-text"><span class="blink">></span> <span id="status-msg">System Idle...</span></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fileInput').onchange = function() {
+            document.getElementById('filename').innerText = "> " + this.files[0].name;
+            document.getElementById('filename').style.color = "#00f2ff";
+        };
+
+        function uploadAndStart() {
+            var formData = new FormData(document.getElementById('uploadForm'));
+            var xhr = new XMLHttpRequest();
+            document.getElementById('upload-area').style.display = 'none';
+            document.getElementById('progress-container').style.display = 'block';
+
+            xhr.open('POST', '/', true);
+            xhr.onload = function () {
+                if (xhr.status === 200) trackProgress();
+            };
+            xhr.send(formData);
+        }
+
+       function trackProgress() {
+            // 1. Force a massive neon popup box to appear in the center of the screen
+            var popup = document.createElement('div');
+            popup.style.position = 'fixed';
+            popup.style.top = '50%';
+            popup.style.left = '50%';
+            popup.style.transform = 'translate(-50%, -50%)';
+            popup.style.background = '#0b0e14'; 
+            popup.style.padding = '40px';
+            popup.style.border = '2px solid #00f2ff';
+            popup.style.borderRadius = '10px';
+            popup.style.boxShadow = '0px 0px 20px #00f2ff';
+            popup.style.zIndex = '9999';
+            popup.style.width = '80%';
+            popup.style.maxWidth = '600px';
+            popup.style.textAlign = 'center';
+            document.body.appendChild(popup);
+
+            // 2. Add the title, background bar, and neon fill bar
+            var title = document.createElement('h2');
+            title.innerText = 'PROCESSING SYSTEM...';
+            title.style.color = '#00f2ff';
+            title.style.fontFamily = 'monospace';
+            popup.appendChild(title);
+
+            var bg = document.createElement('div');
+            bg.style.width = '100%';
+            bg.style.height = '30px';
+            bg.style.background = '#333';
+            bg.style.marginTop = '20px';
+            bg.style.borderRadius = '5px';
+            popup.appendChild(bg);
+
+            var fill = document.createElement('div');
+            fill.style.width = '0%';
+            fill.style.height = '100%';
+            fill.style.background = 'linear-gradient(90deg, #00f2ff, #7000ff)';
+            fill.style.transition = 'width 0.5s';
+            fill.style.borderRadius = '5px';
+            bg.appendChild(fill);
+
+            // 3. Add the time remaining text
+            var msg = document.createElement('h3');
+            msg.innerText = 'Initializing...';
+            msg.style.color = '#fff';
+            msg.style.marginTop = '20px';
+            msg.style.fontFamily = 'monospace';
+            popup.appendChild(msg);
+
+            // 4. Start fetching the data from Python
+            var interval = setInterval(function() {
+                fetch('/progress')
+                    .then(response => response.json())
+                    .then(data => {
+                        fill.style.width = data.progress + "%";
+                        msg.innerText = data.status;
+
+                        // Automatically redirect to the Mission Complete page!
+                        if (data.status === "Completed") {
+                            clearInterval(interval);
+                            msg.innerText = "Done! Redirecting...";
+                            window.location.href = "/result";
+                        } else if (data.status.startsWith("Error")) {
+                            clearInterval(interval);
+                            msg.innerText = "FAILED: " + data.status;
+                            msg.style.color = "red";
+                        }
+                    });
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

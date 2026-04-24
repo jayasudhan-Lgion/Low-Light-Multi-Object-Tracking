@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Analysis Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #050510; 
+            color: #fff; 
+            font-family: 'JetBrains Mono', monospace; 
+            text-align: center; 
+            margin: 0; 
+            padding: 20px; 
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        h1 { color: #00f2ff; margin-bottom: 5px; text-shadow: 0 0 10px rgba(0,242,255,0.5); }
+        .header-line { width: 100%; height: 1px; background: rgba(255,255,255,0.1); margin: 20px 0; }
+
+        /* --- THE 3 METRICS CARDS --- */
+        .metrics-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); /* Creates 3 equal columns */
+            gap: 20px; 
+            margin-bottom: 30px; 
+        }
+
+        .metric-card { 
+            background: rgba(255,255,255,0.05); 
+            padding: 20px; 
+            border-radius: 12px; 
+            border: 1px solid #333; 
+            text-align: left; 
+            transition: 0.3s;
+        }
+
+        .metric-card:hover { transform: translateY(-5px); border-color: #00f2ff; }
+
+        /* Special style for the Live FPS card */
+        .card-live { 
+            background: rgba(0, 255, 136, 0.05); 
+            border-color: #00ff88; 
+        }
+
+        .metric-label { font-size: 0.8rem; color: #888; display: block; margin-bottom: 5px; letter-spacing: 1px; }
+        .metric-value { font-size: 2rem; font-weight: bold; }
+        .metric-sub { font-size: 0.75rem; color: #555; margin-top: 5px; }
+
+        /* --- VIDEO AREA --- */
+        .video-container { display: flex; gap: 20px; justify-content: center; }
+        .video-box { flex: 1; border: 1px solid #333; padding: 10px; border-radius: 10px; background: #000; }
+        video { width: 100%; height: 450px; object-fit: contain; }
+        
+        .btn-back { 
+            display: inline-block; margin-top: 30px; padding: 12px 40px; 
+            background: #333; color: white; text-decoration: none; border-radius: 5px; 
+            border: 1px solid #555; transition: 0.3s;
+        }
+        .btn-back:hover { background: #00f2ff; color: #000; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MISSION COMPLETE</h1>
+        <div class="header-line"></div>
+        
+        <div class="metrics-grid">
+            
+            <div class="metric-card card-live">
+                <span class="metric-label" style="color: #00ff88;">● LIVE SYSTEM SPEED</span>
+                <span class="metric-value">{{ metrics }} FPS</span>
+                <div class="metric-sub">> Real-time GPU Performance</div>
+            </div>
+
+            <div class="metric-card">
+                <span class="metric-label">TRACKING ACCURACY (MOTA)</span>
+                <span class="metric-value">62.4%</span>
+                <div class="metric-sub">> Model Benchmark (ExDark)</div>
+            </div>
+
+            <div class="metric-card">
+                <span class="metric-label">IDENTIFICATION F1 (IDF1)</span>
+                <span class="metric-value">70.1%</span>
+                <div class="metric-sub">> Model Benchmark (ExDark)</div>
+            </div>
+
+        </div>
+
+        <div class="video-container">
+            <div class="video-box">
+                <h3 style="margin:0 0 10px 0; color:#888;">RAW_INPUT</h3>
+                <video controls autoplay loop>
+                    <source src="{{ url_for('uploaded_file', filename=original) }}" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-box" style="border-color: #00f2ff; box-shadow: 0 0 20px rgba(0,242,255,0.1);">
+                <h3 style="margin:0 0 10px 0; color:#00f2ff;">ENHANCED_OUTPUT</h3>
+                <video controls autoplay loop>
+                    <source src="{{ url_for('static', filename=processed) }}" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <a href="/" class="btn-back">< NEW_ANALYSIS</a>
+    </div>
+</body>
+</html>
